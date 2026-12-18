@@ -1830,6 +1830,28 @@
       ],
       "hasConfig": true,
       "icon": true
+    },
+    {
+      "id": "hdps",
+      "name": "HDPS",
+      "author": "t-Ghost-t",
+      "version": "1.0.0",
+      "description": "HDOS-style scenery, animations, models, a 2010 interface and live login scenes. Requires a compatible cache ZIP.",
+      "directory": "hdps",
+      "configKey": "hdpsplugin",
+      "entry": "HdpsPlugin",
+      "keywords": [
+        "hdos",
+        "graphics",
+        "animation",
+        "2010",
+        "lighting"
+      ],
+      "tags": [
+        "Graphics"
+      ],
+      "hasConfig": true,
+      "icon": false
     }
   ]
 }

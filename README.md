@@ -12,7 +12,7 @@ Open **Configuration → Plugin hub**, find a plugin and select **Install**. Swi
 
 GitHub Actions checks each PR against a pinned TSPS client. On main it builds the
 plugins, loads every entry, signs the catalogue and publishes a [GitHub Release](https://github.com/RSPSApp/tsps-client-plugins/releases).
-The same packages and assets are mirrored on `packages-v1` because browsers cannot
+The same packages and assets are mirrored on `packages-v2` because browsers cannot
 read GitHub release redirects cross-origin. No additional service is required.
 
 Compatible clients check the signed catalogue on startup. They verify each package

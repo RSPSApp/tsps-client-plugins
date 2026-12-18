@@ -23,7 +23,16 @@ cpSync("catalogue.json", join(root, "hub-catalogue.json"));
 const entries = new Map(catalogue.plugins.map(p => [join(root, p.directory, p.entry), p.id]));
 const shared = new Set(["attacktimer/attackTimerState",
     "shortestpath/pathfinder/WorkerSearchBackend", "osrstranslate/workerLoadFiles",
-    "puzzlesolver/solver/PuzzleSolveBackend", "hd/HdWireframe", "shaderfx/ShaderFxState"]);
+    "puzzlesolver/solver/PuzzleSolveBackend", "hd/HdWireframe", "shaderfx/ShaderFxState",
+    "hdps/src/HdosMapMetadata", "hdps/src/HdpsCacheOffer", "hdps/src/HdpsEnvironmentDefaults",
+    "hdps/src/HdpsUnderwaterShader"]);
+function shader(file) {
+    const source = readFileSync(file, "utf8");
+    return source.replace(/^\s*#include "([^"]+)";/gm, (_, name) => {
+        const target = resolve(dirname(file), name);
+        return shader(existsSync(target) ? target : resolve(client, relative(scratch, target)));
+    });
+}
 const api = new Set();
 const options = {
     absWorkingDir: client, nodePaths: [join(client, "node_modules")], tsconfig: join(client, "tsconfig.json"), platform: "browser", target: "es2020", format: "cjs", bundle: true,
@@ -49,6 +58,7 @@ const options = {
             api.add(path);
             return { path, external: true };
         });
+        ctx.onLoad({filter: /\.glsl$/}, ({path}) => ({ loader: "text", contents: shader(path) }));
         ctx.onLoad({filter: /\.css$/}, ({path}) => ({
             loader: "js",
             contents: `if(typeof document!=="undefined"){const style=document.createElement("style");style.textContent=${JSON.stringify(readFileSync(path,"utf8"))};document.head.append(style);}`,
@@ -62,6 +72,7 @@ for (const plugin of catalogue.plugins) {
     const result = await build({ ...options, entryPoints: [entry], logLevel: "warning" });
     assert.equal(result.outputFiles.length, 1, plugin.id);
     const code = result.outputFiles[0].text;
+    assert.doesNotMatch(code, /#include\s+["<]/, plugin.id + " has unresolved shader includes");
     const deps = [...new Set(Object.values(result.metafile.outputs)[0].imports.map(i => {
         assert.equal(i.kind, "require-call", i.path);
         return i.path;
@@ -80,5 +91,5 @@ const apiPath = new URL("./client-api.json", import.meta.url);
 if (process.argv.includes("--record-api")) writeFileSync(apiPath, JSON.stringify(interfaces, null, 2) + "\n");
 const allowed = new Set(JSON.parse(readFileSync(apiPath)));
 for (const name of interfaces) assert(allowed.has(name), "Requires new client API: " + name);
-writeFileSync(join(out, "catalogue.json"), JSON.stringify({ api: 1, plugins: packages }) + "\n");
+writeFileSync(join(out, "catalogue.json"), JSON.stringify({ api: 2, plugins: packages }) + "\n");
 console.log("Built", packages.length, "packages against", interfaces.length, "client modules");
