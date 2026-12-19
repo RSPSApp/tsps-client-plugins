@@ -210,7 +210,7 @@ async function main(): Promise<void> {
     assert.deepEqual(tooltips(), [], "off on fresh installs");
 
     await pluginManager.setPluginEnabled(listing, true);
-    assert.equal(configManager.getConfiguration("runelite", "guideplugin"), "true", "RuneLite's enabled key");
+    assert.equal(configManager.getConfiguration("pluginHub", "guideplugin"), "true", "hub enabled key");
     const button = toolbar.getNavigations().find((b) => b.tooltip === "Optimal Quest Guide");
     assert.ok(button, "the sidebar button");
     assert.equal(button!.getPriority(), 7);

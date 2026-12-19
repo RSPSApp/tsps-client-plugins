@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: RSPSApp/tsps
-          ref: 230fac740901c1f9a43115dbf1ce221cfff7984e
+          ref: ac8a951e8a3328f830434df11270df7bea4ad373
           path: tsps
           persist-credentials: false
       - run: corepack enable
@@ -30,7 +30,7 @@ jobs:
           node scripts/stage.mjs tsps/client
           cp scripts/register-assets.cjs tsps/client/tests/register-css.cjs
           yarn --cwd tsps/client typecheck
-          yarn --cwd tsps/client test optimal-quest-guide-filter isometric-camera-plugin first-person-reticle-input tile-packs shortest-path-transports
+          yarn --cwd tsps/client test inventory-tags bug-report integration-plugin-hub optimal-quest-guide-filter isometric-camera-plugin first-person-reticle-input tile-packs shortest-path-transports
 
       - name: Build and load every plugin package
         run: |

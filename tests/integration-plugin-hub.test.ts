@@ -28,10 +28,10 @@ async function main(): Promise<void> {
     assert.deepEqual(HUB_PLUGINS.filter(entry => fresh.isInstalled(entry)).map(entry => entry.descriptor.name).sort(),
         [...on, ...off].sort());
     assert.deepEqual(HUB_PLUGINS.filter(entry => entry.descriptor.enabledByDefault).map(entry => entry.descriptor.name).sort(), on.sort());
-    assert.deepEqual(defaults.getConfigurationKeys("runelite."), [], "no first-run writes");
+    assert.deepEqual(defaults.getConfigurationKeys("pluginHub."), [], "no first-run writes");
     // No engine in this test. Keep saved switches off while rendering the full list.
     for (const entry of HUB_PLUGINS) {
-        if (entry.descriptor.enabledByDefault) defaults.setConfiguration("runelite", fresh.keyOf(entry), false);
+        if (entry.descriptor.enabledByDefault) defaults.setConfiguration("pluginHub", fresh.keyOf(entry), false);
     }
     fresh.loadCorePlugins(HUB_PLUGINS);
     assert.ok(HUB_PLUGINS.length >= 72);
@@ -175,8 +175,8 @@ async function main(): Promise<void> {
     assert.equal(constructed, 1, "re-enable keeps the same instance and settings");
     await manager.setPluginEnabled(Listing, false);
 
-    // A fresh client restores the same runelite key, without first enabling the placeholder.
-    config.setConfiguration("runelite", "pilot", "true");
+    // A fresh client restores the same hub key, without first enabling the placeholder.
+    config.setConfiguration("pluginHub", "pilot", "true");
     const restored = new PluginManager(bus, config);
     restored.loadCorePlugins([Listing]);
     assert.equal(restored.getState(Listing), "loading");

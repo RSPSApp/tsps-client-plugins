@@ -21,7 +21,7 @@ cpSync("plugins", root, { recursive: true, filter: file => !file.endsWith("/test
 cpSync("shared", root, { recursive: true });
 cpSync("catalogue.json", join(root, "hub-catalogue.json"));
 const entries = new Map(catalogue.plugins.map(p => [join(root, p.directory, p.entry), p.id]));
-const shared = new Set(["portraitmode/PortraitLayout", "attacktimer/attackTimerState",
+const shared = new Set(["attacktimer/attackTimerState",
     "shortestpath/pathfinder/WorkerSearchBackend", "osrstranslate/workerLoadFiles",
     "puzzlesolver/solver/PuzzleSolveBackend", "hd/HdWireframe", "shaderfx/ShaderFxState"]);
 const api = new Set();

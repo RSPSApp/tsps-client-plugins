@@ -55,10 +55,19 @@ export function BugReportPanel({ plugin }: { plugin: BugReportPlugin }): JSX.Ele
             >
                 Copy game screenshot to clipboard
             </button>
+            <label className="rl-sidebar-panel-copy">
+                <input
+                    type="checkbox"
+                    checked={state.includeDiagnostics}
+                    onChange={(event) => plugin.setIncludeDiagnostics(event.target.checked)}
+                />{" "}
+                Include diagnostics
+            </label>
             <p className="rl-sidebar-panel-copy">
-                Filing opens a GitHub issue with your description, player and account state
-                (position, skills, inventory, equipment), world, client details, game messages
-                and recent errors. No address, identifier or browsing data is sent.
+                {state.includeDiagnostics
+                    ? "The GitHub form will include your description, player name, position, skills, inventory, equipment, world, client details, game messages and recent errors."
+                    : "The GitHub form will include only your description."}
+                {" "}You can review the form before submitting it.
             </p>
             {state.notice ? (
                 <p className="rl-sidebar-panel-copy" role="status">

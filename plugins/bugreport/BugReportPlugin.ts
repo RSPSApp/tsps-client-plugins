@@ -25,6 +25,7 @@ const FRAME_TIMEOUT_MS = 2000;
 
 export type BugReportState = {
     description: string;
+    includeDiagnostics: boolean;
     /** The game when the panel opened, for the clipboard. */
     screenshot?: Blob;
     capturing: boolean;
@@ -56,7 +57,7 @@ export class BugReportPlugin extends Plugin {
     private frameWaiter?: (frame: HTMLCanvasElement | undefined) => void;
     /** Counts screenshot requests, so an older capture that finishes late can't replace a newer one. */
     private captures = 0;
-    private state: BugReportState = { description: "", screenshot: undefined, capturing: false };
+    private state: BugReportState = { description: "", includeDiagnostics: true, screenshot: undefined, capturing: false };
 
     protected async startUp(): Promise<void> {
         this.restoreConsole = captureConsole(this.logs);
@@ -87,6 +88,10 @@ export class BugReportPlugin extends Plugin {
         void this.takeScreenshot();
     }
 
+    setIncludeDiagnostics(includeDiagnostics: boolean): void {
+        this.update({ includeDiagnostics });
+    }
+
     setDescription(description: string): void {
         this.update({ description });
     }
@@ -100,8 +105,10 @@ export class BugReportPlugin extends Plugin {
             const description = redactAddresses(this.state.description.trim());
             if (!description) return;
             const title = description.split("\n")[0] ?? description;
-            const diagnostics = collectBugDiagnostics(this.client, this.logs);
-            const url = buildIssueUrl(title, description, formatDiagnosticsSection(diagnostics));
+            const diagnostics = this.state.includeDiagnostics
+                ? formatDiagnosticsSection(collectBugDiagnostics(this.client, this.logs))
+                : "";
+            const url = buildIssueUrl(title, description, diagnostics);
             const notice = openIssueTab(url, (target) => window.open(target, "_blank", "noopener,noreferrer"));
             this.update({ notice });
         } catch (error) {

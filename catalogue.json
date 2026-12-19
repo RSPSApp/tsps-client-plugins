@@ -86,29 +86,6 @@
       "icon": false
     },
     {
-      "id": "portrait-mode",
-      "name": "Portrait Mode",
-      "author": "TSPS",
-      "version": "1.0.0",
-      "description": "Play upright on a phone: chat on top, minimap, tabs and inventory along the bottom.",
-      "directory": "portraitmode",
-      "configKey": "portraitmode",
-      "entry": "PortraitModePlugin",
-      "keywords": [
-        "mobile",
-        "phone",
-        "portrait",
-        "orientation",
-        "layout",
-        "rotate"
-      ],
-      "tags": [
-        "Controls"
-      ],
-      "hasConfig": true,
-      "icon": false
-    },
-    {
       "id": "game-frame317",
       "name": "Gameframe 317",
       "author": "TSPS",
@@ -1479,7 +1456,7 @@
       "id": "bug-report",
       "name": "Report a Bug",
       "author": "TSPS",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Opens a prefilled GitHub issue for the bug, also with ::bug.",
       "directory": "bugreport",
       "configKey": "bugreportplugin",
