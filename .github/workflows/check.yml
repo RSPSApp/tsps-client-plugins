@@ -30,7 +30,7 @@ jobs:
           node scripts/stage.mjs tsps/client
           cp scripts/register-assets.cjs tsps/client/tests/register-css.cjs
           yarn --cwd tsps/client typecheck
-          yarn --cwd tsps/client test optimal-quest-guide-filter isometric-camera-plugin first-person-reticle-input tile-packs shortest-path-transports
+          yarn --cwd tsps/client test optimal-quest-guide-filter isometric-camera-plugin first-person-reticle-input tile-packs shortest-path-transports shortest-path-performance shortest-path-overlays quest-helper-performance quest-helper-arrows
 
       - name: Build and load every plugin package
         run: |
