@@ -98,6 +98,39 @@ test("HD allocates postprocess textures only while the effects use them", () => 
     assert.equal(gpu.textures.size, 0);
 });
 
+test("HD runs Shader Effects and the aura's player mask only on frames that drew the world", () => {
+    const gpu = postProcessGpu();
+    const post = new HdPostProcess(gpu.device, "bgra8unorm");
+    let masks = 0;
+    const runtime = { fill: () => true, wantsPlayerMask: () => true };
+    const renderer = {
+        canvas: { width: 800, height: 600 }, followCamZoom: 1, followCamDistance: 12,
+        osrsClient: { followPlayerCamera: true, clientPlugins: { shaderFx: () => runtime },
+            camera: { projectionMatrix: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) } },
+        getSceneViewportClipRect: () => ({ x: 0, y: 0, width: 800, height: 600 }),
+        encodePlayerMask: () => { masks++; return {}; },
+    } as unknown as WebGPURenderer;
+    const frame = { colorTexture: { width: 800, height: 600 }, colorView: {}, depthView: {}, canvasView: {},
+        worldDrawn: false } as WebGPUSceneFrameTargets;
+    const options = { hdr: true, ambientOcclusion: false, bloom: false, depthOfField: false } as HdOptions;
+    const fxDraws = () => gpu.draws.filter(draw => draw.pipeline.label === "shaderfx").length;
+    const fxTarget = () => [...gpu.textures].filter(texture => texture.label === "shaderfx scene").length;
+
+    // The scene pipelines are still compiling: no world, so no aura around an invisible player.
+    post.encode(renderer, gpu.encoder, frame, options, false);
+    assert.equal(masks, 0, "No player mask without the world");
+    assert.equal(fxDraws(), 0, "No screen effects over the clear colour");
+    assert.equal(gpu.draws.length, 1, "Tonemap still presents the frame");
+    assert.equal(fxTarget(), 1, "The Shader Effects pass stays allocated through the wait");
+
+    frame.worldDrawn = true;
+    post.encode(renderer, gpu.encoder, frame, options, false);
+    assert.equal(masks, 1, "The aura's mask is drawn once the world is");
+    assert.equal(fxDraws(), 1);
+    assert.equal(fxTarget(), 1, "The same pass is reused");
+    post.dispose();
+});
+
 test("HD bloom retains every filter pass and uploads size-dependent uniforms only on resize", () => {
     const gpu = postProcessGpu();
     const bloom = new HdBloomPass(gpu.device);

@@ -104,9 +104,12 @@ export class HdPostProcess {
         }
         // The Shader Effects plugin's screen shaders; hands the DOF/scene view straight back when off or idle.
         // The player's silhouette for the prayer aura is only drawn while an aura is showing.
-        const playerMask = this.shaderFx && fxRuntime?.wantsPlayerMask?.() === true
+        // A frame without the world (the scene pipelines still compiling) gets neither: the aura
+        // would ring an invisible player over the clear colour. The pass stays allocated.
+        const fxActive = this.shaderFx !== undefined && frame.worldDrawn;
+        const playerMask = fxActive && fxRuntime?.wantsPlayerMask?.() === true
             ? renderer.encodePlayerMask(encoder, width, height) : undefined;
-        const sceneView = this.shaderFx?.encode(encoder, dofView, fxRuntime, playerMask) ?? dofView;
+        const sceneView = (fxActive ? this.shaderFx?.encode(encoder, dofView, fxRuntime, playerMask) : undefined) ?? dofView;
         if (fxaaEnabled) this.fxaa ??= new FxaaPass(this.device, this.canvasFormat);
         else if (this.fxaa) {
             this.fxaa.dispose();
