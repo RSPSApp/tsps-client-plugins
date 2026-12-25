@@ -63,7 +63,7 @@ const titleCase = (name: string) => name.toLowerCase().split("_").map((w) => w.c
 
 /**
  * RuneLite's MenuEntrySwapperConfig: keys, names, descriptions, defaults and order as in RuneLite
- * (its panel sorts by position, then name). The UI swaps and "Remove dead NPC menus" are not here yet.
+ * (its panel sorts by position, then name). The settings under "UI swaps" and "Remove dead NPC menus" are not here yet.
  */
 export const MenuEntrySwapperConfig = ConfigGroup(
     "menuentryswapper",

@@ -2,7 +2,7 @@ import type { BuiltInSwapSettings } from "./builtInSwaps";
 
 /**
  * A saved swap: the option, the target's name as it was when saved, and RuneLite's op index (the
- * op 0-4, or -1 for Walk here / an item's Use). Swaps saved before op indexes match by name.
+ * op 0-4, or -1 for Walk here / an item's Use; an interface item's op 1-32, or 0 for its Use). Swaps saved before op indexes match by name.
  */
 export interface MenuSwap {
     option: string;
@@ -12,7 +12,7 @@ export interface MenuSwap {
 
 export interface MenuSwapperPluginConfig {
     enabled: boolean;
-    /** Left-click swaps by target key ("npc:3010", "loc:10355", "item:4151"). */
+    /** Left-click swaps by target key ("npc:3010", "loc:10355", "item:4151", "ui:786444_4151"). */
     swaps: Record<string, MenuSwap>;
     /** Shift-click swaps, by target key. */
     shiftSwaps: Record<string, MenuSwap>;

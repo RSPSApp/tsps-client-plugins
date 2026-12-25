@@ -10,7 +10,8 @@ import type { SimpleMenuEntry } from "../../../ui/menu/MenuEngine";
 import type { MenuTransformContext } from "../../../ui/menu/menuTransforms";
 import { createBrowserMenuSwapperPluginPersistence } from "./BrowserMenuSwapperPersistence";
 import { MenuEntrySwapperConfig } from "./MenuEntrySwapperConfig";
-import { applyMenuSwaps, WALK_HERE } from "./menuSwaps";
+import { applyMenuSwaps, WALK_HERE, type SaveSwap } from "./menuSwaps";
+import { applyUiSwaps } from "./uiSwaps";
 import type {
     MenuSwapKind,
     MenuSwapperPluginConfig,
@@ -54,7 +55,8 @@ function byBaseItem(swaps: MenuSwapperPluginConfig["swaps"] | undefined): MenuSw
 
 /**
  * RuneLite's Menu Entry Swapper: its built-in swaps, set in its settings, and Shift + right-click
- * on a target for "Swap left-click" / "Swap shift-click". Swaps are saved per NPC, object or item id.
+ * on a target for "Swap left-click" / "Swap shift-click". Swaps are saved per NPC, object or item id,
+ * and for an item in another interface (the bank) per component and item.
  */
 export class MenuSwapperPlugin extends Plugin {
     static descriptor: PluginDescriptor = {
@@ -143,13 +145,23 @@ export class MenuSwapperPlugin extends Plugin {
         }
     }
 
+    /** RuneLite's Widget.getId: the interface's own component, also for a slot a script made in it. */
+    private componentId(widgetId: number): number {
+        const widget = this.client?.widgetManager?.getWidgetByUid?.(widgetId);
+        return widget?.fileId === -1 ? widget.id || (widget.parentUid ?? widgetId) : widgetId;
+    }
+
     transformMenuEntries(
         entries: SimpleMenuEntry[],
         context: MenuTransformContext,
     ): SimpleMenuEntry[] {
-        // Swaps are keyed per world target and inventory item; other interfaces' item menus
-        // (worn equipment, bank side...) keep their own order.
-        if (context.surface === "widget") return entries;
+        const config = { ...this.config, enabled: this.isEnabled() };
+        const save: SaveSwap = (kind, key, option, name, op, legacyKey) => this.setSwap(kind, key, option, name, op, legacyKey);
+        if (context.surface === "widget") {
+            if (!(context.itemId > 0)) return entries;
+            const isShiftHeld = ClientState.isShiftPressed();
+            return applyUiSwaps(entries, { ...context, isShiftHeld, componentId: this.componentId(context.widgetId) }, config, save);
+        }
         // One definition lookup per object per menu.
         const locIds = new Map<number, number>();
         return applyMenuSwaps(
@@ -165,8 +177,8 @@ export class MenuSwapperPlugin extends Plugin {
                 },
                 npcActions: (id) => this.definitions?.getNpcDefinition(id)?.getActions(),
             },
-            { ...this.config, enabled: this.isEnabled() },
-            (kind, key, option, name, op, legacyKey) => this.setSwap(kind, key, option, name, op, legacyKey),
+            config,
+            save,
             this.swapRules(),
         );
     }
@@ -179,6 +191,8 @@ export function swapMessage(kind: MenuSwapKind, key: string, option: string | nu
             ? `The default held ${kind}-click option for '${name}' has been reset.`
             : `The default held ${kind} click option for '${name}' has been set to '${option}'.`;
     }
+    // RuneLite's wording for an interface's item differs from an NPC's or object's when reset.
+    if (option === null && key.startsWith("ui:")) return `The default ${kind}-click option for '${name}' has been reset.`;
     const start = `The default ${kind} click option for '${name}' has been`;
     if (option === null) return `${start} reset.`;
     return option === WALK_HERE ? `${start} set to Walk here.` : `${start} set to '${option}'.`;

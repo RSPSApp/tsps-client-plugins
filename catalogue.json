@@ -298,7 +298,7 @@
       "id": "menu-swapper",
       "name": "Menu Entry Swapper",
       "author": "TSPS",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Choose the left-click and shift-click options of things.",
       "directory": "menuswapper",
       "configKey": "menuentryswapper",
@@ -307,6 +307,7 @@
         "npcs",
         "inventory",
         "items",
+        "bank",
         "objects"
       ],
       "tags": [

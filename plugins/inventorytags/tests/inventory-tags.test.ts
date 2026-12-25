@@ -74,7 +74,8 @@ assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => alphaAt(fill, i)), [0, 0
 // --- Core: an item's right-click menu reaches plugins from any interface -------------------
 let seen: MenuTransformContext[] = [];
 setMenuTransform((entries, context) => {
-    seen.push(context);
+    // Newer clients pass an item's left-click order too; tags are only on the opened menu.
+    if (context.menu) seen.push(context);
     return entries;
 });
 const widgetMenu = (itemId: number, menu: boolean): MenuTransformContext =>
